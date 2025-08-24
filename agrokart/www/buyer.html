@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Buyer Dashboard</title>
+    <style>
+        /* General Body Styles */
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            background-image: url('https://www.adgully.com/img/800/202004/agri-ecommerce_2.jpg'); /* Background image */
+            background-size: cover; /* Cover the entire viewport */
+            background-position: center; /* Center the background image */
+            overflow-x: hidden; /* Prevent horizontal overflow */
+            height: 100vh; /* Full height of viewport */
+            display: flex; /* Flexbox for centering content */
+            flex-direction: column; /* Stack elements vertically */
+            color: white; /* Ensures all text is white */
+        }
+
+        /* Container Styles */
+        .container {
+            flex: 1; /* Allow container to grow and fill available space */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            overflow-y: auto; /* Enable vertical scrolling within the container */
+            padding-top: 80px; /* Adjust this value to move the content down */
+        }
+
+        /* Header Styles */
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative; /* To ensure the logo and cart button are in the correct place */
+            z-index: 2;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            color: white; /* White text for contrast against background */
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7); /* Add a shadow to make text stand out */
+        }
+
+        /* User Info Styles */
+        .user-info {
+            display: flex; /* Use flexbox to align logo and greeting */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+            font-size: 1.5em;
+            color: white; /* White text for contrast */
+            margin-top: 10px; /* Add a small gap above the user info */
+        }
+
+        .user-info img {
+            width: 50px; /* Logo size */
+            height: auto; /* Maintain aspect ratio */
+            margin-left: 10px; /* Space between text and logo */
+            cursor: pointer; /* Add pointer cursor for clickable logo */
+        }
+
+        /* Cart Button Styles */
+        .cart {
+            position: fixed; /* Fixed position so it stays at the top of the screen */
+            right: 20px; /* Align cart to the right */
+            top: 20px; /* Position the cart button towards the top */
+            text-align: center;
+            z-index: 100; /* Ensure the cart is on top of other elements */
+        }
+
+        .cart a {
+            text-decoration: none;
+            color: white;
+            background-color: green;
+            padding: 10px;
+            border-radius: 5px;
+            font-size: 1.2em;
+            display: block; /* Ensure it's a block level element */
+        }
+
+        .cart a:hover {
+            background-color: #226b9f; /* Darker green on hover */
+        }
+
+        .content {
+    text-align: center;
+    margin-bottom: 20px;
+    margin-top: 200px; /* Adjusted from 50px to 20px */
+}
+
+        /* Search Bar Styles */
+        .search-container {
+            width: 100%; /* Full width for search bar */
+            max-width: 600px; /* Limit width for better appearance */
+            margin-bottom: 20px; /* Space below search bar */
+        }
+
+        #search-bar {
+            width: 100%; /* Full width of container */
+            padding: 10px; 
+            border-radius: 5px; 
+            border: none; 
+        }
+
+        #products-section {
+            width: 100%; 
+            max-width: 1200px; 
+        }
+
+        #available-products {
+            display: flex;
+            flex-wrap: wrap; 
+            justify-content: center; 
+        }
+
+        #loading {
+            display: none;
+            text-align: center;
+            color:white;
+        }
+
+        p.loading-text {
+            color:white;
+        }
+
+        /* Added styles to ensure proper spacing and visibility */
+        #available-products h2 {
+            font-size: 1.5em;
+            color: white;
+            text-align: center;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AGROkart - Buyer Dashboard</h1>
+            <div class="user-info">
+                <span id="greeting">Hi, <span id="username">User</span></span>
+                <img src="https://www.adgully.com/img/800/202004/agri-ecommerce_2.jpg" alt="Logo" class="logo" onclick="openAccount()">
+            </div>
+        </header>
+
+        <!-- Cart Button -->
+        <div class="cart">
+            <a href="cart.html">Your Cart</a>
+        </div>
+
+        <div class="content">
+            <h2>Welcome, Buyer!</h2>
+            <p>Here you can browse and purchase products.</p>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="search-container">
+            <input type="text" id="search-bar" placeholder="Search for products..." onkeyup="filterProducts()">
+        </div>
+
+        <!-- Featured Products Section -->
+        <div id="products-section">
+            <header>
+                <h1>Available Products</h1>
+            </header>
+
+            <h2>Available Crops</h2>
+            <div id="available-products">
+                <!-- Products will be displayed here dynamically -->
+            </div>
+        </div>
+
+        <div id="loading" style="display:none;">
+            <p class="loading-text">Loading more products...</p>
+        </div>
+
+    </div>
+
+    <script src="buyer.js"></script>
+    <script>
+      // Slideshow functionality
+      let slideIndex = 0;
+      showSlides();
+
+      function showSlides() {
+          const slides = document.getElementsByClassName("mySlides");
+          for (let i = 0; i < slides.length; i++) {
+              slides[i].style.display = "none";  
+          }
+          slideIndex++;
+          if (slideIndex > slides.length) {slideIndex = 1}    
+          slides[slideIndex - 1].style.display = "block";  
+          setTimeout(showSlides, 2000); // Change image every 2 seconds
+      }
+
+      // Filter products based on search input
+      function filterProducts() {
+          const input = document.getElementById('search-bar').value.toLowerCase();
+          const productItems = document.getElementsByClassName('product-item');
+
+          for (let i = 0; i < productItems.length; i++) {
+              const productName = productItems[i].querySelector('p').innerText.toLowerCase();
+              if (productName.includes(input)) {
+                  productItems[i].style.display = '';
+              } else {
+                  productItems[i].style.display = 'none';
+              }
+          }
+      }
+
+      // Infinite Scroll Implementation
+      let loading = false;
+      let page = 1; // Track the current page number
+
+      // Function to load more products
+      function loadMoreProducts() {
+          if (loading) return;
+          loading = true;
+          document.getElementById('loading').style.display = 'block'; // Show loading message
+
+          setTimeout(() => {
+              // Simulate loading new products (you can replace this with an actual API call)
+              const productContainer = document.getElementById('available-products');
+
+              for (let i = 0; i < 5; i++) { // Add 5 new products for demonstration
+                  const product = document.createElement('div');
+                  product.classList.add('product-item');
+                  product.innerHTML = `<p>Product ${page * 5 + i + 1}</p>`;
+                  productContainer.appendChild(product);
+              }
+
+              page++;
+              document.getElementById('loading').style.display = 'none'; // Hide loading message
+              loading = false;
+          }, 1000); // Simulate network delay
+      }
+
+      // Event listener to detect when the user scrolls to the bottom
+      window.onscroll = function() {
+          if (window.innerHeight + window.scrollY >= document.body.scrollHeight) {
+              loadMoreProducts(); // Load more products when scrolled to the bottom
+          }
+      };
+
+      // Initially load the first set of products
+      loadMoreProducts();
+    </script>
+</body>
+</html>

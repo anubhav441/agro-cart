@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Seller Dashboard</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            background-image: url('http://wallpapercave.com/wp/wp1886357.jpg');
+            background-size: cover; /* Ensures the image covers the entire page */
+            background-repeat: no-repeat; /* Prevents repeating of the image */
+            background-attachment: fixed; /* Keeps the image fixed while scrolling */
+            background-position: center; /* Centers the image */
+            margin: 0; /* Removes default body margin */
+            padding: 0; /* Removes default body padding */
+            overflow: hidden;
+        }
+
+        .container {
+            padding: 20px;
+        }
+
+        header {
+      /* Change the background color here */
+    color: white;
+    padding: 10px 20px;
+    text-align: center;
+}
+     .user-logo {
+            width: 30px;
+            height: 30px;
+            margin-left: 10px; /* Adds space between the text and the logo */
+        }
+
+
+        .content {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        /* Options Section */
+        .options-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .options {
+            display: flex;
+            justify-content: center; /* Aligns buttons horizontally */
+            gap: 20px; /* Space between buttons */
+        }
+
+        .options button {
+            width: 150px; /* Consistent button width */
+            padding: 10px;
+            font-size: 16px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4CAF50;
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .options button:hover {
+            background-color: #45a049;
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: #fff;
+            margin: 10% auto;
+            padding: 20px;
+            width: 80%;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .close {
+            float: right;
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+
+        th {
+            background-color: #f4f4f4;
+        }
+
+        img {
+            width: 50px;
+            height: 50px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Seller Dashboard</h1>
+           
+        </header>
+        <div class="content">
+            <h2>Welcome, Seller!</h2>
+            <p>Here you can sell and manage your products.</p>
+        </div>
+        <div class="options-container">
+            <h2>Select an Option</h2>
+            <div class="options">
+                <button onclick="openSellingProducts()">Selling Products</button>
+                <button onclick="openManagingProducts()">Managing Products</button>
+                <button onclick="openSellingHistory()">Selling History</button>
+            </div>
+        </div>
+        
+        <!-- Success Message -->
+        <div id="success-message" class="success-message"></div>
+    </div>
+
+    <!-- Selling Products Modal -->
+    <div id="selling-products-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSellingProducts()">&times;</span>
+            <h2>Selling Products</h2>
+            <form id="crop-upload-form">
+                <label for="crop-name">Product Name:</label>
+                <input type="text" id="crop-name" placeholder="Enter Product Name" required>
+
+                <label for="crop-image">Upload Crop Image:</label>
+                <input type="file" id="crop-image" accept="image/*" capture="environment" required>
+
+                <label for="crop-price">Price:</label>
+                <input type="number" id="crop-price" placeholder="Enter Price" required>
+
+                <label for="crop-quantity-grams">Quantity (grams):</label>
+                <input type="number" id="crop-quantity-grams" placeholder="Enter Quantity in grams" required>
+
+                <label for="crop-quantity-kgs">Quantity (kgs):</label>
+                <input type="number" id="crop-quantity-kgs" placeholder="Enter Quantity in kgs" required>
+
+                <button type="submit">Upload Crop</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Managing Products Modal -->
+    <div id="managing-products-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeManagingProducts()">&times;</span>
+            <h2>Managing Products</h2>
+            <table id="products-table">
+                <thead>
+                    <tr>
+                        <th>Product Image</th>
+                        <th>Price</th>
+                        <th>Quantity (grams)</th>
+                        <th>Quantity (kgs)</th>
+                        <th>No. of Buyers</th>
+                        <th>Total Quantity Sold</th>
+                        
+                    </tr>
+                </thead>
+                <tbody id="products-table-body">
+                    <!-- Product rows will be added dynamically here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Selling History Modal -->
+    <div id="selling-history-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeSellingHistory()">&times;</span>
+            <h2>Selling History</h2>
+            <table id="selling-history-table">
+                <thead>
+                    <tr>
+                        <th>Product Image</th>
+                        <th>Price</th>
+                        <th>Quantity Sold</th>
+                        <th>No. of Buyers</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Rows will be dynamically populated via JavaScript -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

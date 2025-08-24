@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="styles.css">
+    <title>Main Dashboard</title>                
+    <style>
+        /* General Body Styles */
+        body {
+            margin: 0;
+            font-family: 'Arial', sans-serif;
+            background-color: #f4f4f4; /* Light background for contrast */
+            color: #ede4e4;
+            overflow: hidden; /* Prevents scrolling when the video background is added */
+        }
+
+        /* Container Styles */
+        .container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            position: relative; /* To make sure the content is above the video */
+            z-index: 1;
+        }
+
+        /* Header Styles */
+        header {
+            width: 100%;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin: 0;
+        }
+
+        /* Header Content Styles */
+        .header-content {
+            display: flex;
+            flex-direction: column; /* Stack logo and greeting vertically */
+            align-items: center; /* Center items horizontally */
+        }
+
+        /* User Info Styles */
+        .user-info {
+            display: flex; /* Use flexbox to align logo and greeting */
+            align-items: center; /* Center vertically */
+            justify-content: center; /* Center horizontally */
+            font-size: 1.5em;
+            margin-top: 10px; /* Space above greeting */
+        }
+
+        .user-info img {
+            width: 50px; /* Logo size */
+            height: auto; /* Maintain aspect ratio */
+            margin-left: 10px; /* Space between text and logo */
+        }
+
+        /* Options Container Styles */
+        .options-container {
+            text-align: center;
+            margin-top: 20px; /* Space above options container */
+        }
+
+        .options {
+            display: flex; /* Use flexbox for horizontal alignment of buttons */
+            justify-content: center; /* Center options */
+            gap: 20px; /* Space between buttons */
+        }
+
+        button {
+            padding: 15px 25px; /* Increased padding for buttons */
+            background-color: #4CAF50; /* Button color */
+            color: white; /* Button text color */
+            border: none; /* No border */
+            border-radius: 5px; /* Rounded corners */
+            cursor: pointer; /* Pointer cursor on hover */
+            font-size: 1.2em; /* Font size for buttons */
+            transition: background-color 0.3s ease; /* Smooth background change on hover */
+        }
+
+        button:hover {
+            background-color: #45a049; /* Darker green on hover */
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none; /* Hidden by default */
+            position: fixed; 
+            z-index: 1; 
+            left: 0; 
+            top: 0; 
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.7); 
+        }
+
+        .modal-content {
+            background-color: #fff; 
+            margin: 15% auto; 
+            padding: 20px; 
+            border-radius: 10px; 
+            width: 80%; 
+        }
+
+        .close {
+            color: #aaa; 
+            float: right; 
+            font-size: 28px; 
+            font-weight: bold; 
+        }
+
+        .close:hover,
+        .close:focus {
+            color: black; 
+            text-decoration: none; 
+            cursor: pointer; 
+        }
+
+        /* AI Chatbot Styles */
+        #chatbot-container {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 300px;
+            height: 300px; /* Reduced height to make it shorter */
+            border-radius: 10px;
+            background-color: #fff;
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.1);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        #chatbot-header {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px;
+            text-align: center;
+            border-radius: 10px 10px 0 0;
+        }
+
+        #chatbot-messages {
+            padding: 10px;
+            flex-grow: 1;
+            overflow-y: auto;
+            height: 180px; /* Adjusted to fit the new height */
+            border-bottom: 1px solid #ddd;
+        }
+
+        #chatbot-input-container {
+            display: flex;
+            padding: 10px;
+        }
+
+        #chatbot-input {
+            width: 80%;
+            padding: 10px;
+            border: 1px solid #0c0c0c;
+            border-radius: 5px;
+            margin-right: 10px;
+        }
+
+        #chatbot-send {
+            padding: 10px 20px;
+            border: none;
+            background-color: #4CAF50;
+            color: rgb(20, 19, 19);
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        #chatbot-send:hover {
+            background-color: #45a049;
+        }
+
+        /* Make Bot responses black and bolder */
+        .bot {
+            font-weight: bold;
+            color: black; /* Set bot responses to black */
+        }
+
+        .user {
+            color: #333; /* Slightly darker color for user messages */
+        }
+
+        /* Background Video Styles */
+        #background-video {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: -1; /* Ensure it stays behind the content */
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Background Video -->
+    <video id="background-video" autoplay loop muted>
+        <source src="vid.mp4" type="video/mp4">
+        <source src="vid.webm" type="video/webm">
+        Your browser does not support the video tag.
+    </video>
+    
+    <div class="container">
+        <header>
+           <div class="header-content">
+                <h1>AGROkart</h1>
+                <div class="user-info">
+                    <span id="greeting">Hi, <span id="username">User</span></span>
+                    <img src="https://cdn.shopify.com/s/files/1/0558/6413/1764/files/Leaves_Logo_Designs_25_1024x1024.jpg?v=1679643776" alt="Logo" class="logo" onclick="openAccount()">
+                </div>
+           </div>
+       </header>
+
+       <div class="options-container">
+           <h2>Select an Option</h2>
+           <div class="options">
+               <button onclick="location.href='seller.html'">Seller (Farmers)</button>
+               <button onclick="location.href='buyer.html'">Buyer (Customers)</button>
+           </div>
+       </div>
+    </div>
+
+    <div id="account-modal" class="modal">
+        <div class="modal-content">
+             <span class="close" onclick="closeAccount()">&times;</span>
+             <h2>Your Account Details</h2>
+             <p>Username: <span id="username-details">User</span></p>
+             <p>Email: <span id="email-details">user@example.com</span></p>
+             <p>Account Type: <span id="account-type-details">Buyer/Seller</span></p>
+         </div>
+     </div>
+
+    <!-- AI Chatbot Interface -->
+    <div id="chatbot-container">
+        <div id="chatbot-header">
+            <strong>AI Bot</strong>
+        </div>
+        <div id="chatbot-messages">
+            <!-- Messages will appear here -->
+        </div>
+        <div id="chatbot-input-container">
+            <input type="text" id="chatbot-input" placeholder="Ask me about crops..." />
+            <button id="chatbot-send" onclick="sendMessage()">Send</button>
+        </div>
+    </div>
+
+    <script>
+        // AI Bot functions
+        function sendMessage() {
+            const input = document.getElementById('chatbot-input');
+            const message = input.value.trim();
+            if (message) {
+                addMessageToChat("You: " + message, 'user');
+                input.value = '';  // Clear the input box
+
+                // Simulate AI response based on questions about farming
+                setTimeout(function() {
+                    addMessageToChat("Bot: " + getBotResponse(message), 'bot');
+                }, 1000);
+            }
+        }
+
+        function addMessageToChat(message, sender) {
+            const messagesDiv = document.getElementById('chatbot-messages');
+            const newMessage = document.createElement('div');
+            newMessage.classList.add(sender);
+            newMessage.textContent = message;
+            messagesDiv.appendChild(newMessage);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;  // Scroll to the bottom
+        }
+
+        function getBotResponse(message) {
+            // Simple bot responses for farming-related queries
+            const responses = {
+                "how to preserve crops": "To preserve crops, keep them in a cool, dry place, away from direct sunlight, and use proper packaging.",
+                "how to check crop quality": "To check crop quality, examine the color, texture, and smell. Ensure no pests or diseases are visible.",
+                "methods of farming": "Methods include organic farming, hydroponics, aquaponics, and crop rotation. Organic farming uses natural fertilizers and pest control, hydroponics involves growing crops in water, and crop rotation helps maintain soil fertility by alternating crop types.",
+                "how to grow crops": "To grow crops, first select a suitable location with the right climate and soil conditions. Prepare the soil by tilling and adding organic matter or compost. Choose quality seeds, water regularly, and monitor for pests and diseases. You may also need to add fertilizers based on the crop’s requirements.",
+                "which fertilizer is good for tomatoes": "For tomatoes, a balanced fertilizer with equal nitrogen, phosphorus, and potassium is ideal. Organic options like compost or well-rotted manure also work well without harmful side effects.",
+                "what fertilizer is best for leafy greens": "Leafy greens like lettuce and spinach thrive on nitrogen-rich fertilizers, such as fish emulsion or a balanced organic fertilizer. These provide the nutrients needed for strong growth without causing nutrient burn.",
+                "how to increase crop yield": "To boost crop yield, ensure your crops receive adequate water, sunlight, and nutrients. Use high-quality seeds, practice proper soil management, and consider advanced techniques like vertical farming or precision agriculture.",
+                "what are common pests in farming": "Common pests include aphids, beetles, caterpillars, and mites. Prevent infestations by regularly inspecting your crops, using natural predators, and applying eco-friendly pesticides when necessary.",
+                "default": "Sorry, I didn't catch that. Could you rephrase or ask about something else?"
+            };
+            return responses[message.toLowerCase()] || responses['default'];
+        }
+
+        // Account Modal Functions (for showing account details)
+        function openAccount() {
+            document.getElementById("account-modal").style.display = "block";
+        }
+
+        function closeAccount() {
+            document.getElementById("account-modal").style.display = "none";
+        }
+    </script>
+
+    <script src="script.js"></script>
+</body>
+</html>
